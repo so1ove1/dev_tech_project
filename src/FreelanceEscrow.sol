@@ -77,6 +77,7 @@ contract FreelanceEscrow {
 
     event OrderCreated(uint256 indexed orderId, address indexed actor, uint256 amount);
     event OrderTaken(uint256 indexed orderId, address indexed actor);
+    event OrderCancelled(uint256 indexed orderId, address indexed actor, uint256 amount);
     event ResultSubmitted(uint256 indexed orderId, address indexed actor, uint256 version);
     event WorkAccepted(uint256 indexed orderId, address indexed actor, uint256 amount);
     event PaymentClaimed(uint256 indexed orderId, address indexed actor, uint256 amount);
@@ -141,6 +142,14 @@ contract FreelanceEscrow {
         order.freelancer = msg.sender;
         order.state = State.Working;
         emit OrderTaken(id, msg.sender);
+    }
+
+    function cancelOrder(uint256 id) external {
+        Order storage order = findOrder(id);
+        if (msg.sender != order.client) revert Unauthorized();
+        if (order.state != State.Open) revert WrongState();
+        settle(order, State.Cancelled, 0);
+        emit OrderCancelled(id, msg.sender, order.amount);
     }
 
     function submitResult(uint256 id, string calldata resultUrl) external {
