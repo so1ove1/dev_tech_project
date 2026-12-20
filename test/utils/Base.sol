@@ -32,4 +32,22 @@ abstract contract Base is Test {
         vm.prank(worker);
         app.submitResult(id, "https://example.org/v1");
     }
+
+    function createRevisionRequest() internal returns (uint256 id) {
+        id = createReviewOrder();
+        vm.prank(client);
+        app.requestRevision(id, "Form fails");
+    }
+
+    function createRevisingOrder() internal returns (uint256 id) {
+        id = createRevisionRequest();
+        vm.prank(worker);
+        app.acceptRevision(id);
+    }
+
+    function createDisputedOrder() internal returns (uint256 id) {
+        id = createWorkingOrder();
+        vm.prank(client);
+        app.openDispute(id, "Scope disagreement");
+    }
 }
