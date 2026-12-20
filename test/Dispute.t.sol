@@ -80,6 +80,29 @@ contract DisputeTest is Base {
         app.addStatement(id, "x");
     }
 
+    function testResolutionRefundsEverythingToClient() public {
+        uint256 id = createDisputedOrder();
+        vm.prank(support);
+        app.resolveDispute(id, 0, "Full refund");
+
+        assertEq(app.credits(worker), 0);
+        assertEq(app.credits(client), 10 ether);
+        assertEq(app.getOrder(id).reserve, 0);
+    }
+
+    function testResolutionPaysEverythingToWorker() public {
+        uint256 id = createDisputedOrder();
+        vm.prank(support);
+        app.resolveDispute(id, 10 ether, "Full payment");
+
+        assertEq(app.credits(worker), 10 ether);
+        assertEq(app.credits(client), 0);
+        assertEq(app.getOrder(id).reserve, 0);
+        vm.prank(support);
+        vm.expectRevert(FreelanceEscrow.WrongState.selector);
+        app.resolveDispute(id, 0, "Again");
+    }
+
     function testDisputeAndDecisionRejectForeignActorsStatesAndAmounts() public {
         uint256 id = createOrder();
         vm.prank(client);
@@ -108,5 +131,36 @@ contract DisputeTest is Base {
         vm.expectRevert(FreelanceEscrow.EmptyText.selector);
         app.resolveDispute(id, 0, "");
         assertEq(app.getOrder(id).reserve, 10 ether);
+    }
+
+    function testSplitOfOddAmountKeepsAnotherClientsReserve() public {
+        uint256 other = createOtherOrder();
+        vm.prank(client);
+        uint256 id = app.createOrder{value: 11 wei}("Site", "Form works", block.timestamp + 1 days);
+        vm.prank(worker);
+        app.takeOrder(id);
+        vm.prank(worker);
+        app.openDispute(id, "Scope disagreement");
+        vm.prank(support);
+        app.resolveDispute(id, 5 wei, "Evidence reviewed");
+
+        assertEq(app.getDispute(id).decision, "Evidence reviewed");
+        assertEq(uint256(app.getOrder(id).state), uint256(FreelanceEscrow.State.Resolved));
+        assertEq(app.getOrder(id).reserve, 0);
+        assertEq(app.credits(worker), 5 wei);
+        assertEq(app.credits(client), 6 wei);
+
+        uint256 clientBalance = client.balance;
+        vm.prank(client);
+        app.withdraw();
+        vm.prank(worker);
+        app.withdraw();
+
+        assertEq(client.balance, clientBalance + 6 wei);
+        assertEq(worker.balance, 5 wei);
+        assertEq(app.credits(worker), 0);
+        assertEq(app.credits(client), 0);
+        assertEq(app.getOrder(other).reserve, 7 ether);
+        assertEq(address(app).balance, 7 ether);
     }
 }

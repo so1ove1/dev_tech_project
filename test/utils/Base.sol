@@ -21,6 +21,12 @@ abstract contract Base is Test {
         return app.createOrder{value: 10 ether}("Site", "Form works", block.timestamp + 1 days);
     }
 
+    function createOtherOrder() internal returns (uint256 id) {
+        vm.deal(stranger, 7 ether);
+        vm.prank(stranger);
+        return app.createOrder{value: 7 ether}("Logo", "SVG file", block.timestamp + 1 days);
+    }
+
     function createWorkingOrder() internal returns (uint256 id) {
         id = createOrder();
         vm.prank(worker);
