@@ -14,8 +14,8 @@ jobs:
       - run: forge test
       - run: forge coverage --report lcov --exclude-tests
       - run: |
-          awk -F ':'
-              '$1 == "LF" { total += $2 }
+          awk -F ':' '
+              $1 == "LF" { total += $2 }
               $1 == "LH" { hit += $2 }
 
               END {
