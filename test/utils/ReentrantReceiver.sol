@@ -24,7 +24,8 @@ contract ReentrantReceiver {
     }
 
     receive() external payable {
-        try app.withdraw() {} catch {
+        try app.withdraw() {}
+        catch {
             blocked = true;
         }
     }
