@@ -12,3 +12,15 @@ jobs:
       - run: forge fmt --check
       - run: forge build
       - run: forge test
+      - run: forge coverage --report lcov --exclude-tests
+      - run: |
+          awk -F ':'
+              '$1 == "LF" { total += $2 }
+              $1 == "LH" { hit += $2 }
+
+              END {
+                  per = hit / total * 100
+                  if (per >= 75)
+                      exit 0
+                  else
+                      exit 1 }' lcov.info
