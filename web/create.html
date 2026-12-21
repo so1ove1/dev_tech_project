@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Создать заказ | Фриланс-заказы</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="lib/ethers.umd.min.js" defer></script>
+  <script src="lib/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="js/create.js"></script>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg bg-white border-bottom">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Фриланс-заказы</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Навигация"><span class="navbar-toggler-icon"></span></button>
+      <div id="navigation" class="collapse navbar-collapse">
+        <div class="navbar-nav me-auto">
+          <a class="nav-link" href="index.html">Заказы</a>
+          <a class="nav-link" href="create.html">Создать заказ</a>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 small py-2">
+          <span id="account">Кошелёк не подключён</span>
+          <span id="network" class="badge text-bg-secondary">Сеть не выбрана</span>
+          <span id="credit">К выводу: не подключено</span>
+          <button id="withdraw" class="btn btn-outline-primary btn-sm" type="button" disabled>Вывести</button>
+          <button id="connect" class="btn btn-primary btn-sm" type="button">Подключить MetaMask</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4">
+    <div id="notice" class="alert alert-info" hidden></div>
+    <h1 class="h4 mb-4">Создать заказ</h1>
+    <form id="create-form" class="card">
+      <fieldset id="create-fields" class="card-body" disabled>
+        <label for="description" class="form-label">Описание задачи</label>
+        <textarea id="description" class="form-control mb-3" rows="3" required></textarea>
+        <label for="expected" class="form-label">Ожидаемый результат</label>
+        <textarea id="expected" class="form-control mb-3" rows="2" required></textarea>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="work-end" class="form-label">Срок выполнения</label>
+            <input id="work-end" class="form-control" type="datetime-local" required>
+          </div>
+          <div class="col-md-6">
+            <label for="amount" class="form-label">Вознаграждение, ETH</label>
+            <input id="amount" class="form-control" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,18})?" required>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" data-write>Создать и оплатить</button>
+      </fieldset>
+    </form>
+  </main>
+</body>
+</html>

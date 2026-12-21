@@ -3,3 +3,4 @@ out/
 cache/
 lib/
 lcov.info
+config.json

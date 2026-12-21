@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказы | Фриланс-заказы</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="lib/ethers.umd.min.js" defer></script>
+  <script src="lib/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="js/orders.js"></script>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg bg-white border-bottom">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Фриланс-заказы</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Навигация"><span class="navbar-toggler-icon"></span></button>
+      <div id="navigation" class="collapse navbar-collapse">
+        <div class="navbar-nav me-auto">
+          <a class="nav-link" href="index.html">Заказы</a>
+          <a class="nav-link" href="create.html">Создать заказ</a>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 small py-2">
+          <span id="account">Кошелёк не подключён</span>
+          <span id="network" class="badge text-bg-secondary">Сеть не выбрана</span>
+          <span id="credit">К выводу: не подключено</span>
+          <button id="withdraw" class="btn btn-outline-primary btn-sm" type="button" disabled>Вывести</button>
+          <button id="connect" class="btn btn-primary btn-sm" type="button">Подключить MetaMask</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4">
+    <div id="notice" class="alert alert-info" hidden></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="h4 mb-0">Заказы</h1>
+      <div class="d-flex flex-wrap gap-2">
+        <button id="refresh" class="btn btn-outline-secondary" type="button">Обновить</button>
+        <a class="btn btn-primary" href="create.html">Создать заказ</a>
+      </div>
+    </div>
+    <div class="nav nav-tabs mb-4">
+      <button id="filter-all" class="nav-link active" type="button">Все</button>
+      <button id="filter-open" class="nav-link" type="button">Открытые</button>
+      <button id="filter-mine" class="nav-link" type="button">Мои</button>
+      <button id="filter-disputed" class="nav-link" type="button">Споры</button>
+    </div>
+    <div id="orders" class="row g-3"></div>
+    <p id="empty" class="text-secondary" hidden>Нет заказов для отображения.</p>
+  </main>
+  <template id="order-template">
+    <div class="col-md-6 col-xl-4">
+      <article class="card h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between gap-2 mb-2">
+            <h2 class="order-title h6"></h2>
+            <span class="order-state badge text-bg-secondary"></span>
+          </div>
+          <p class="order-description"></p>
+          <p class="order-amount fw-semibold mb-1"></p>
+          <p class="order-deadline small text-secondary"></p>
+          <a class="order-link btn btn-outline-primary mt-auto align-self-start">Открыть</a>
+        </div>
+      </article>
+    </div>
+  </template>
+</body>
+</html>

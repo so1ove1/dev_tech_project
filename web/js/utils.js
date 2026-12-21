@@ -1,4 +1,26 @@
 export const wallet = { provider: null, app: null, account: '', support: '', credit: 0n, now: 0 };
+export const State = {
+  Open: 0,
+  Working: 1,
+  Review: 2,
+  AwaitingResponse: 3,
+  Revising: 4,
+  Disputed: 5,
+  Completed: 6,
+  Cancelled: 7,
+  Resolved: 8
+};
+export const states = {
+  [State.Open]: 'Открыт',
+  [State.Working]: 'В работе',
+  [State.Review]: 'На проверке',
+  [State.AwaitingResponse]: 'Ожидает ответа',
+  [State.Revising]: 'На доработке',
+  [State.Disputed]: 'Спор',
+  [State.Completed]: 'Завершён',
+  [State.Cancelled]: 'Отменён',
+  [State.Resolved]: 'Спор разрешён'
+};
 const errors = {
   OrderNotFound: 'Заказ не найден.',
   WrongState: 'Действие недоступно в текущем статусе заказа.',
@@ -19,8 +41,42 @@ export let config;
 let pageChanged;
 let busy = false;
 
+export function date(value) {
+  return new Date(Number(value) * 1000).toLocaleString('ru-RU');
+}
+
 export function money(value) {
   return `${window.ethers.formatEther(value)} ETH`;
+}
+
+export function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+  } catch {}
+  return null;
+}
+
+export function deadline(order) {
+  const state = Number(order.state);
+  if (state === State.Disputed) return 'Идёт спор';
+  if ([State.Completed, State.Cancelled, State.Resolved].includes(state)) return 'Расчёт завершён';
+  if (state === State.Review && wallet.now >= Number(order.reviewEnd)) return 'Проверка прошла';
+  let label = 'Выполнить до';
+  let end = order.workEnd;
+  if (state === State.Review) {
+    label = 'Проверка до';
+    end = order.reviewEnd;
+  }
+  if (state === State.AwaitingResponse) {
+    label = 'Ответ до';
+    end = order.responseEnd;
+  }
+  if (state === State.Revising) {
+    label = 'Доработка до';
+    end = order.revisionEnd;
+  }
+  return `${label}: ${date(end)}`;
 }
 
 export function showMessage(text, type = 'info') {
