@@ -3,6 +3,9 @@ import { wallet, State, initialize, states, money, deadline } from './utils.js';
 const list = document.getElementById('orders');
 const template = document.getElementById('order-template');
 let filter = 'all';
+if (new URLSearchParams(window.location.search).get('filter') === 'disputed') {
+  filter = 'disputed';
+}
 let lastAccount;
 let orders = [];
 
@@ -67,6 +70,9 @@ async function loadOrders() {
   const account = wallet.account.toLowerCase();
   if (lastAccount !== undefined && account !== lastAccount) {
     filter = 'all';
+  }
+  if (account !== lastAccount && account === wallet.support.toLowerCase()) {
+    filter = 'disputed';
   }
   lastAccount = account;
   orders = loaded;
