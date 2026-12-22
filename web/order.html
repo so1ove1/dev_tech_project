@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказ | Фриланс-заказы</title>
+  <link rel="stylesheet" href="lib/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="lib/ethers.umd.min.js" defer></script>
+  <script src="lib/bootstrap.bundle.min.js" defer></script>
+  <script type="module" src="js/order.js"></script>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg bg-white border-bottom">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">Фриланс-заказы</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Навигация"><span class="navbar-toggler-icon"></span></button>
+      <div id="navigation" class="collapse navbar-collapse">
+        <div class="navbar-nav me-auto">
+          <a class="nav-link" href="index.html">Заказы</a>
+          <a class="nav-link" href="create.html">Создать заказ</a>
+          <a class="nav-link" href="index.html?filter=disputed">Споры</a>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 small py-2">
+          <span id="account">Кошелёк не подключён</span>
+          <span id="network" class="badge text-bg-secondary">Сеть не выбрана</span>
+          <span id="credit">К выводу: не подключено</span>
+          <button id="withdraw" class="btn btn-outline-primary btn-sm" type="button" disabled>Вывести</button>
+          <button id="connect" class="btn btn-primary btn-sm" type="button">Подключить MetaMask</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container py-4">
+    <div id="notice" class="alert alert-info" hidden></div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a class="btn btn-outline-secondary" href="index.html">К списку заказов</a>
+      <button id="refresh" class="btn btn-outline-secondary" type="button">Обновить</button>
+    </div>
+    <div id="order-details" class="row g-4" hidden>
+      <div class="col-lg-8">
+        <article class="card"><div class="card-body">
+          <div class="d-flex justify-content-between gap-2 mb-3">
+            <h1 id="order-title" class="h4 mb-0">Заказ</h1>
+            <span id="order-state" class="badge text-bg-secondary align-self-start"></span>
+          </div>
+          <p id="order-amount" class="fs-4 fw-semibold mb-1"></p>
+          <p id="order-deadline"></p>
+          <h2 class="h6 mt-4">Условия</h2>
+          <p id="order-description" class="user-text"></p>
+          <h2 class="h6">Ожидаемый результат</h2>
+          <p id="order-expected" class="user-text"></p>
+          <p class="small address">Заказчик: <span id="order-client"></span></p>
+          <p class="small address">Исполнитель: <span id="order-worker"></span></p>
+          <p class="small text-secondary">Первоначальный срок: <span id="order-work-end"></span></p>
+          <section id="versions-section" class="mt-4" hidden>
+            <h2 class="h6">Версии результата</h2>
+            <ol id="versions"></ol>
+          </section>
+        </div></article>
+      </div>
+      <div class="col-lg-4">
+        <section class="card"><div class="card-body">
+          <h2 class="h6 mb-3">Действия</h2>
+          <p id="no-actions" class="small text-secondary">Нет доступных действий.</p>
+          <button id="take-button" class="btn btn-primary w-100 mb-2" type="button" data-write hidden>Взять заказ</button>
+          <button id="cancel-button" class="btn btn-outline-secondary w-100 mb-2" type="button" data-write hidden>Отменить заказ</button>
+          <form id="submit-form" class="mb-3" hidden>
+            <label for="result-url" class="form-label">Ссылка на результат</label>
+            <input id="result-url" class="form-control" type="url" required>
+            <button class="btn btn-primary mt-2" type="submit" data-write>Сдать результат</button>
+          </form>
+        </div></section>
+      </div>
+    </div>
+  </main>
+  <template id="version-template">
+    <li class="mb-2">
+      <span class="version-label"></span><span class="version-result"></span>
+      <div class="version-date small text-secondary"></div>
+    </li>
+  </template>
+</body>
+</html>

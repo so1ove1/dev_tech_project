@@ -79,6 +79,20 @@ export function deadline(order) {
   return `${label}: ${date(end)}`;
 }
 
+export function permissions(order) {
+  function same(address) {
+    return Boolean(wallet.account) && address.toLowerCase() === wallet.account.toLowerCase();
+  }
+  const client = same(order.client);
+  const worker = same(order.freelancer);
+  const state = Number(order.state);
+  return {
+    take: state === State.Open && Boolean(wallet.account) && !client && !same(wallet.support),
+    cancel: state === State.Open && client,
+    submit: worker && (state === State.Working || state === State.Revising),
+  };
+}
+
 export function showMessage(text, type = 'info') {
   const notice = document.getElementById('notice');
   notice.className = `alert alert-${type}`;
