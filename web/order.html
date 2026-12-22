@@ -45,6 +45,7 @@
             <span id="order-state" class="badge text-bg-secondary align-self-start"></span>
           </div>
           <p id="order-amount" class="fs-4 fw-semibold mb-1"></p>
+          <p id="order-reserve" class="text-secondary"></p>
           <p id="order-deadline"></p>
           <h2 class="h6 mt-4">Условия</h2>
           <p id="order-description" class="user-text"></p>
@@ -65,6 +66,8 @@
           <p id="no-actions" class="small text-secondary">Нет доступных действий.</p>
           <button id="take-button" class="btn btn-primary w-100 mb-2" type="button" data-write hidden>Взять заказ</button>
           <button id="cancel-button" class="btn btn-outline-secondary w-100 mb-2" type="button" data-write hidden>Отменить заказ</button>
+          <button id="accept-button" class="btn btn-success w-100 mb-2" type="button" data-write hidden>Принять работу</button>
+          <button id="claim-button" class="btn btn-primary w-100 mb-2" type="button" data-write hidden>Зачислить к выводу</button>
           <form id="submit-form" class="mb-3" hidden>
             <label for="result-url" class="form-label">Ссылка на результат</label>
             <input id="result-url" class="form-control" type="url" required>

@@ -90,6 +90,8 @@ export function permissions(order) {
     take: state === State.Open && Boolean(wallet.account) && !client && !same(wallet.support),
     cancel: state === State.Open && client,
     submit: worker && (state === State.Working || state === State.Revising),
+    accept: client && [State.Review, State.AwaitingResponse, State.Revising].includes(state),
+    claim: worker && state === State.Review && wallet.now >= Number(order.reviewEnd),
   };
 }
 

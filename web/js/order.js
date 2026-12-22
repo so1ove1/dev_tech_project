@@ -5,6 +5,8 @@ const validId = Number.isSafeInteger(id) && id > 0;
 const details = document.getElementById('order-details');
 const takeButton = document.getElementById('take-button');
 const cancelButton = document.getElementById('cancel-button');
+const acceptButton = document.getElementById('accept-button');
+const claimButton = document.getElementById('claim-button');
 const submitForm = document.getElementById('submit-form');
 let order;
 
@@ -23,6 +25,7 @@ async function loadOrder() {
     document.getElementById('order-title').textContent = `Заказ №${id}`;
     document.getElementById('order-state').textContent = states[Number(order.state)];
     document.getElementById('order-amount').textContent = money(order.amount);
+    document.getElementById('order-reserve').textContent = `В резерве: ${money(order.reserve)}`;
     document.getElementById('order-deadline').textContent = deadline(order);
     document.getElementById('order-description').textContent = order.description;
     document.getElementById('order-expected').textContent = order.expectedResult;
@@ -56,6 +59,8 @@ async function loadOrder() {
     const rights = permissions(order);
     takeButton.hidden = !rights.take;
     cancelButton.hidden = !rights.cancel;
+    acceptButton.hidden = !rights.accept;
+    claimButton.hidden = !rights.claim;
     submitForm.hidden = !rights.submit;
     document.getElementById('no-actions').hidden = Object.values(rights).includes(true);
     details.hidden = false;
@@ -72,6 +77,16 @@ takeButton.addEventListener('click', function () {
 cancelButton.addEventListener('click', function () {
   transact(function (app) {
     return app.cancelOrder(id);
+  });
+});
+acceptButton.addEventListener('click', function () {
+  transact(function (app) {
+    return app.acceptWork(id);
+  });
+});
+claimButton.addEventListener('click', function () {
+  transact(function (app) {
+    return app.claimPayment(id);
   });
 });
 
