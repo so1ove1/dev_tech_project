@@ -95,6 +95,9 @@ export function permissions(order) {
     claim: worker && state === State.Review && wallet.now >= Number(order.reviewEnd),
     request: client && review,
     respond: worker && state === State.AwaitingResponse,
+    dispute: (client || worker) && ([State.Working, State.AwaitingResponse, State.Revising].includes(state) || review),
+    statement: (client || worker) && state === State.Disputed,
+    resolve: same(wallet.support) && state === State.Disputed
   };
 }
 

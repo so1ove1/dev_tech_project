@@ -62,6 +62,16 @@
             <h2 class="h6">Замечания и ответы</h2>
             <div id="revisions"></div>
           </section>
+          <section id="dispute-section" class="mt-4" hidden>
+            <h2 class="h6">Спор</h2>
+            <p class="small address">Открыл: <span id="dispute-opener"></span></p>
+            <p id="dispute-reason-text" class="user-text"></p>
+            <div id="statements"></div>
+            <section id="decision-section" hidden>
+              <h3 class="h6">Решение поддержки</h3>
+              <p id="decision-text" class="user-text"></p>
+            </section>
+          </section>
         </div></article>
       </div>
       <div class="col-lg-4">
@@ -90,6 +100,23 @@
               <button class="btn btn-warning mt-2" type="submit" data-write>Отказаться и открыть спор</button>
             </form>
           </div>
+          <form id="dispute-form" class="mb-3" hidden>
+            <label for="dispute-reason" class="form-label">Причина спора</label>
+            <textarea id="dispute-reason" class="form-control" rows="3" required></textarea>
+            <button class="btn btn-outline-secondary mt-2" type="submit" data-write>Открыть спор</button>
+          </form>
+          <form id="statement-form" class="mb-3" hidden>
+            <label for="statement-text" class="form-label">Пояснение к спору</label>
+            <textarea id="statement-text" class="form-control" rows="3" required></textarea>
+            <button class="btn btn-primary mt-2" type="submit" data-write>Добавить пояснение</button>
+          </form>
+          <form id="decision-form" hidden>
+            <label for="freelancer-amount" class="form-label">Исполнителю, ETH</label>
+            <input id="freelancer-amount" class="form-control" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,18})?" required>
+            <label for="decision" class="form-label">Решение поддержки</label>
+            <textarea id="decision" class="form-control" rows="3" required></textarea>
+            <button class="btn btn-warning mt-2" type="submit" data-write>Разрешить спор</button>
+          </form>
         </div></section>
       </div>
     </div>
@@ -105,6 +132,12 @@
       <p class="revision-version small"></p>
       <p class="revision-issues user-text"></p>
       <p class="revision-answer user-text small"></p>
+    </div>
+  </template>
+  <template id="statement-template">
+    <div class="border-top py-2">
+      <p class="statement-author small address"></p>
+      <p class="statement-text user-text"></p>
     </div>
   </template>
 </body>

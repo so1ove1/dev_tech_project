@@ -11,6 +11,9 @@ const submitForm = document.getElementById('submit-form');
 const revisionForm = document.getElementById('revision-form');
 const responseActions = document.getElementById('response-actions');
 const rejectForm = document.getElementById('reject-form');
+const disputeForm = document.getElementById('dispute-form');
+const statementForm = document.getElementById('statement-form');
+const decisionForm = document.getElementById('decision-form');
 let order;
 
 async function loadOrder() {
@@ -25,6 +28,8 @@ async function loadOrder() {
     const loaded = await contract.getOrder(id);
     const submissions = await contract.getSubmissions(id);
     const revisions = await contract.getRevisions(id);
+    const dispute = await contract.getDispute(id);
+    const statements = await contract.getStatements(id);
     order = loaded;
     document.getElementById('order-title').textContent = `Заказ №${id}`;
     document.getElementById('order-state').textContent = states[Number(order.state)];
@@ -76,6 +81,20 @@ async function loadOrder() {
       revisionList.append(row);
     }
     document.getElementById('revisions-section').hidden = revisions.length === 0;
+    document.getElementById('dispute-section').hidden = Number(dispute.openedAt) === 0;
+    document.getElementById('dispute-opener').textContent = dispute.opener;
+    document.getElementById('dispute-reason-text').textContent = dispute.reason;
+    const statementList = document.getElementById('statements');
+    const statementTemplate = document.getElementById('statement-template');
+    statementList.replaceChildren();
+    for (const item of statements) {
+      const row = statementTemplate.content.cloneNode(true);
+      row.querySelector('.statement-author').textContent = `${item.author}, ${date(item.createdAt)}`;
+      row.querySelector('.statement-text').textContent = item.text;
+      statementList.append(row);
+    }
+    document.getElementById('decision-section').hidden = Number(dispute.resolvedAt) === 0;
+    document.getElementById('decision-text').textContent = dispute.decision;
     const rights = permissions(order);
     takeButton.hidden = !rights.take;
     cancelButton.hidden = !rights.cancel;
@@ -84,6 +103,9 @@ async function loadOrder() {
     submitForm.hidden = !rights.submit;
     revisionForm.hidden = !rights.request;
     responseActions.hidden = !rights.respond;
+    disputeForm.hidden = !rights.dispute;
+    statementForm.hidden = !rights.statement;
+    decisionForm.hidden = !rights.resolve;
     document.getElementById('no-actions').hidden = Object.values(rights).includes(true);
     details.hidden = false;
   } catch (error) {
@@ -140,6 +162,35 @@ rejectForm.addEventListener('submit', async function (event) {
     return app.rejectRevision(id, reason);
   });
   if (receipt) rejectForm.reset();
+});
+disputeForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const reason = document.getElementById('dispute-reason').value.trim();
+  const receipt = await transact(function (app) {
+    return app.openDispute(id, reason);
+  });
+  if (receipt) disputeForm.reset();
+});
+statementForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const text = document.getElementById('statement-text').value.trim();
+  const receipt = await transact(function (app) {
+    return app.addStatement(id, text);
+  });
+  if (receipt) statementForm.reset();
+});
+decisionForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  try {
+    const amount = window.ethers.parseEther(document.getElementById('freelancer-amount').value);
+    const decision = document.getElementById('decision').value.trim();
+    const receipt = await transact(function (app) {
+      return app.resolveDispute(id, amount, decision);
+    });
+    if (receipt) decisionForm.reset();
+  } catch (error) {
+    showError(error);
+  }
 });
 
 initialize(loadOrder);
