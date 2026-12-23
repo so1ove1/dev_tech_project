@@ -86,12 +86,15 @@ export function permissions(order) {
   const client = same(order.client);
   const worker = same(order.freelancer);
   const state = Number(order.state);
+  const review = state === State.Review && wallet.now < Number(order.reviewEnd);
   return {
     take: state === State.Open && Boolean(wallet.account) && !client && !same(wallet.support),
     cancel: state === State.Open && client,
     submit: worker && (state === State.Working || state === State.Revising),
     accept: client && [State.Review, State.AwaitingResponse, State.Revising].includes(state),
     claim: worker && state === State.Review && wallet.now >= Number(order.reviewEnd),
+    request: client && review,
+    respond: worker && state === State.AwaitingResponse,
   };
 }
 

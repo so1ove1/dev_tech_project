@@ -8,6 +8,9 @@ const cancelButton = document.getElementById('cancel-button');
 const acceptButton = document.getElementById('accept-button');
 const claimButton = document.getElementById('claim-button');
 const submitForm = document.getElementById('submit-form');
+const revisionForm = document.getElementById('revision-form');
+const responseActions = document.getElementById('response-actions');
+const rejectForm = document.getElementById('reject-form');
 let order;
 
 async function loadOrder() {
@@ -21,6 +24,7 @@ async function loadOrder() {
   try {
     const loaded = await contract.getOrder(id);
     const submissions = await contract.getSubmissions(id);
+    const revisions = await contract.getRevisions(id);
     order = loaded;
     document.getElementById('order-title').textContent = `Заказ №${id}`;
     document.getElementById('order-state').textContent = states[Number(order.state)];
@@ -56,12 +60,30 @@ async function loadOrder() {
       versions.append(row);
     }
     document.getElementById('versions-section').hidden = submissions.length === 0;
+    const revisionList = document.getElementById('revisions');
+    const revisionTemplate = document.getElementById('revision-template');
+    revisionList.replaceChildren();
+    for (const item of revisions) {
+      let answer = 'Ожидает ответа';
+      if (Number(item.responseAt) > 0) {
+        answer = `Отказ: ${item.refusalReason}`;
+        if (item.accepted) answer = `Доработка до ${date(item.revisionEnd)}`;
+      }
+      const row = revisionTemplate.content.cloneNode(true);
+      row.querySelector('.revision-version').textContent = `К версии ${item.submissionVersion}, ответ до ${date(item.responseEnd)}`;
+      row.querySelector('.revision-issues').textContent = item.issues;
+      row.querySelector('.revision-answer').textContent = answer;
+      revisionList.append(row);
+    }
+    document.getElementById('revisions-section').hidden = revisions.length === 0;
     const rights = permissions(order);
     takeButton.hidden = !rights.take;
     cancelButton.hidden = !rights.cancel;
     acceptButton.hidden = !rights.accept;
     claimButton.hidden = !rights.claim;
     submitForm.hidden = !rights.submit;
+    revisionForm.hidden = !rights.request;
+    responseActions.hidden = !rights.respond;
     document.getElementById('no-actions').hidden = Object.values(rights).includes(true);
     details.hidden = false;
   } catch (error) {
@@ -89,6 +111,11 @@ claimButton.addEventListener('click', function () {
     return app.claimPayment(id);
   });
 });
+document.getElementById('accept-revision-button').addEventListener('click', function () {
+  transact(function (app) {
+    return app.acceptRevision(id);
+  });
+});
 
 submitForm.addEventListener('submit', async function (event) {
   event.preventDefault();
@@ -97,6 +124,22 @@ submitForm.addEventListener('submit', async function (event) {
     return app.submitResult(id, url);
   });
   if (receipt) submitForm.reset();
+});
+revisionForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const issues = document.getElementById('revision-issues').value.trim();
+  const receipt = await transact(function (app) {
+    return app.requestRevision(id, issues);
+  });
+  if (receipt) revisionForm.reset();
+});
+rejectForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  const reason = document.getElementById('refusal-reason').value.trim();
+  const receipt = await transact(function (app) {
+    return app.rejectRevision(id, reason);
+  });
+  if (receipt) rejectForm.reset();
 });
 
 initialize(loadOrder);

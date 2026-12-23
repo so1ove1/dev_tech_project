@@ -58,6 +58,10 @@
             <h2 class="h6">Версии результата</h2>
             <ol id="versions"></ol>
           </section>
+          <section id="revisions-section" class="mt-4" hidden>
+            <h2 class="h6">Замечания и ответы</h2>
+            <div id="revisions"></div>
+          </section>
         </div></article>
       </div>
       <div class="col-lg-4">
@@ -73,6 +77,19 @@
             <input id="result-url" class="form-control" type="url" required>
             <button class="btn btn-primary mt-2" type="submit" data-write>Сдать результат</button>
           </form>
+          <form id="revision-form" class="mb-3" hidden>
+            <label for="revision-issues" class="form-label">Замечания</label>
+            <textarea id="revision-issues" class="form-control" rows="3" required></textarea>
+            <button class="btn btn-warning mt-2" type="submit" data-write>Запросить доработку</button>
+          </form>
+          <div id="response-actions" hidden>
+            <button id="accept-revision-button" class="btn btn-primary w-100 mb-3" type="button" data-write>Согласиться с замечаниями</button>
+            <form id="reject-form" class="mb-3">
+              <label for="refusal-reason" class="form-label">Причина отказа</label>
+              <textarea id="refusal-reason" class="form-control" rows="3" required></textarea>
+              <button class="btn btn-warning mt-2" type="submit" data-write>Отказаться и открыть спор</button>
+            </form>
+          </div>
         </div></section>
       </div>
     </div>
@@ -82,6 +99,13 @@
       <span class="version-label"></span><span class="version-result"></span>
       <div class="version-date small text-secondary"></div>
     </li>
+  </template>
+  <template id="revision-template">
+    <div class="border-top py-3">
+      <p class="revision-version small"></p>
+      <p class="revision-issues user-text"></p>
+      <p class="revision-answer user-text small"></p>
+    </div>
   </template>
 </body>
 </html>
