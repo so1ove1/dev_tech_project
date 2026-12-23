@@ -70,6 +70,7 @@
             <section id="decision-section" hidden>
               <h3 class="h6">Решение поддержки</h3>
               <p id="decision-text" class="user-text"></p>
+              <p id="decision-amounts"></p>
             </section>
           </section>
         </div></article>
@@ -113,6 +114,7 @@
           <form id="decision-form" hidden>
             <label for="freelancer-amount" class="form-label">Исполнителю, ETH</label>
             <input id="freelancer-amount" class="form-control" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,18})?" required>
+            <p id="client-remainder" class="small text-secondary mt-2">Введите сумму исполнителю</p>
             <label for="decision" class="form-label">Решение поддержки</label>
             <textarea id="decision" class="form-control" rows="3" required></textarea>
             <button class="btn btn-warning mt-2" type="submit" data-write>Разрешить спор</button>

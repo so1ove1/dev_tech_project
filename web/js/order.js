@@ -95,6 +95,7 @@ async function loadOrder() {
     }
     document.getElementById('decision-section').hidden = Number(dispute.resolvedAt) === 0;
     document.getElementById('decision-text').textContent = dispute.decision;
+    document.getElementById('decision-amounts').textContent = `Исполнителю: ${money(dispute.freelancerAmount)}. Заказчику: ${money(order.amount - dispute.freelancerAmount)}.`;
     const rights = permissions(order);
     takeButton.hidden = !rights.take;
     cancelButton.hidden = !rights.cancel;
@@ -190,6 +191,18 @@ decisionForm.addEventListener('submit', async function (event) {
     if (receipt) decisionForm.reset();
   } catch (error) {
     showError(error);
+  }
+});
+document.getElementById('freelancer-amount').addEventListener('input', function (event) {
+  try {
+    const amount = window.ethers.parseEther(event.target.value);
+    if (amount < 0n || amount > order.amount) {
+      document.getElementById('client-remainder').textContent = `Введите сумму от 0 до ${money(order.amount)}`;
+    } else {
+      document.getElementById('client-remainder').textContent = `Заказчику: ${money(order.amount - amount)}`;
+    }
+  } catch {
+    document.getElementById('client-remainder').textContent = 'Введите сумму исполнителю';
   }
 });
 
