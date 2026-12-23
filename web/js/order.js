@@ -16,6 +16,15 @@ const statementForm = document.getElementById('statement-form');
 const decisionForm = document.getElementById('decision-form');
 let order;
 
+const eventLabels = {
+  OrderCreated: 'Создан и оплачен', OrderTaken: 'Назначен исполнитель',
+  OrderCancelled: 'Заказ отменён', ResultSubmitted: 'Сдан результат',
+  WorkAccepted: 'Работа принята', PaymentClaimed: 'Оплата начислена',
+  RevisionRequested: 'Запрошена доработка', RevisionAccepted: 'Замечания приняты',
+  RevisionRejected: 'Зафиксирован отказ', DisputeOpened: 'Открыт спор',
+  StatementAdded: 'Добавлено пояснение', DisputeResolved: 'Спор разрешён'
+};
+
 async function loadOrder() {
   details.hidden = true;
   if (!validId) {
@@ -25,11 +34,13 @@ async function loadOrder() {
   const contract = wallet.app;
   if (!contract) return;
   try {
+    const provider = wallet.provider;
     const loaded = await contract.getOrder(id);
     const submissions = await contract.getSubmissions(id);
     const revisions = await contract.getRevisions(id);
     const dispute = await contract.getDispute(id);
     const statements = await contract.getStatements(id);
+    const logs = await provider.getLogs({ address: contract.target, fromBlock: config.blockNumber });
     order = loaded;
     document.getElementById('order-title').textContent = `Заказ №${id}`;
     document.getElementById('order-state').textContent = states[Number(order.state)];
@@ -96,6 +107,22 @@ async function loadOrder() {
     document.getElementById('decision-section').hidden = Number(dispute.resolvedAt) === 0;
     document.getElementById('decision-text').textContent = dispute.decision;
     document.getElementById('decision-amounts').textContent = `Исполнителю: ${money(dispute.freelancerAmount)}. Заказчику: ${money(order.amount - dispute.freelancerAmount)}.`;
+    const history = document.getElementById('history');
+    history.replaceChildren();
+    for (const log of logs) {
+      let parsed;
+      try {
+        parsed = contract.interface.parseLog(log);
+      } catch {
+        continue;
+      }
+      if (!parsed) continue;
+      const label = eventLabels[parsed.name];
+      if (!label || Number(parsed.args.orderId) !== id) continue;
+      const row = document.createElement('li');
+      row.textContent = `${label}, блок ${log.blockNumber}`;
+      history.append(row);
+    }
     const rights = permissions(order);
     takeButton.hidden = !rights.take;
     cancelButton.hidden = !rights.cancel;

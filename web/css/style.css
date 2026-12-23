@@ -14,3 +14,11 @@
 .address, a, .alert {
   overflow-wrap: anywhere;
 }
+
+.history {
+  padding-left: 1.25rem;
+}
+
+.history li {
+  margin-bottom: 0.5rem;
+}
